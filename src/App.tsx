@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Algorithm, runSearch, sampleGraph, TraceStep } from './lib/search';
+import { runSearch, sampleGraph } from './lib/search';
+import type { Algorithm, TraceStep } from './lib/search';
 
 const algorithms: { id: Algorithm; label: string; family: string; description: string }[] = [
   { id: 'BFS', label: 'Breadth-First Search', family: 'Uninformed', description: 'Explores the shallowest frontier node first using a FIFO queue.' },
@@ -17,7 +18,7 @@ function GraphView({ step, path }: { step?: TraceStep; path: string[] }) {
   const explored = new Set(step?.explored ?? []); const frontier = new Set(step?.frontier ?? []); const pathSet = new Set(path);
   return <svg className="graph" viewBox="0 0 625 300" role="img" aria-label="Weighted search graph from S to G">
     {sampleGraph.edges.map((e, i) => { const a = positions[e.from], b = positions[e.to]; const chosen = path.includes(e.from) && path.includes(e.to) && path.indexOf(e.to) === path.indexOf(e.from) + 1; return <g key={i}><line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} className={chosen ? 'edge chosen' : 'edge'} /><text x={(a[0]+b[0])/2} y={(a[1]+b[1])/2-9} className="edge-label">{e.cost}</text></g>; })}
-    {sampleGraph.nodes.map(n => { const [x,y] = positions[n]; const state = explored.has(n) ? 'explored' : frontier.has(n) ? 'frontier' : pathSet.includes(n) ? 'chosen' : ''; return <g key={n}><circle cx={x} cy={y} r="25" className={`node ${state} ${n==='G'?'goal':''}`} /><text x={x} y={y+5} className="node-label">{n}</text><text x={x} y={y+43} className="heuristic">h={sampleGraph.heuristic[n]}</text></g>; })}
+    {sampleGraph.nodes.map(n => { const [x,y] = positions[n]; const state = pathSet.has(n) ? 'chosen' : explored.has(n) ? 'explored' : frontier.has(n) ? 'frontier' : ''; return <g key={n}><circle cx={x} cy={y} r="25" className={`node ${state} ${n==='G'?'goal':''}`} /><text x={x} y={y+5} className="node-label">{n}</text><text x={x} y={y+43} className="heuristic">h={sampleGraph.heuristic[n]}</text></g>; })}
   </svg>;
 }
 function App() {
