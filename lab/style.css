@@ -20,3 +20,24 @@
 .ppt-total{font-size:34px;font-weight:800;color:#176746}.ppt-alternative{padding:9px;border:1px solid #d5e3ef;border-radius:9px;margin:7px 0;background:#f8fafc;font-size:13px}.ppt-alternative p{margin:3px 0}.ppt-alternative.preferred{background:#e6f5ec;border-color:#a3d8b9}.ppt-ao-scroll{display:grid;gap:5px}.ppt-ao-row{border:1px solid #dce5f1;border-radius:8px;padding:8px;background:#f5f9fd;font-size:12px}.ppt-ao-row>div{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:5px}.ao-group{background:#fff;border:1px solid #adc2d8;padding:5px;border-radius:5px}.ao-group.chosen{background:#e0f1e8;border-color:#72ba93}.ppt-note{background:#fffbef;border-left:4px solid #e1b45b;color:#5f4e2f}.ppt-note p{margin:5px 0}
 @media(max-width:1050px){.ppt-concepts{grid-template-columns:repeat(3,1fr)}.ppt-lab{grid-template-columns:1fr}.ppt-graph{max-height:540px}}
 @media(max-width:650px){.ppt-hero{grid-template-columns:1fr;padding:20px}.ppt-hero-art{display:none}.ppt-concepts,.ppt-instructions{grid-template-columns:1fr}.ppt-controls{position:static}.ppt-boards{gap:5px}.ppt-puzzle span,.ppt-puzzle button{font-size:18px}.ppt-top label{display:block}.ppt-top select{max-width:100%}}
+
+/* Coordinates are state IDs; heuristic values are separate. */
+.coordinate-board{grid-template-columns:30px repeat(7,minmax(0,1fr));gap:5px;padding:8px}
+.grid-axis{display:grid;place-items:center;min-width:0;font-size:11px;color:#52647c;font-weight:700}
+.grid-corner{font-size:10px}
+.grid-explainer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#405773;margin-bottom:7px}
+.coordinate-board .cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;aspect-ratio:auto;min-height:65px;padding:5px 1px;line-height:1.1;color:#1b3852;position:relative}
+.coordinate-board .cell-id{font-weight:800;font-size:clamp(13px,2vw,21px);font-variant-numeric:tabular-nums}
+.coordinate-board .cell-role{font-size:clamp(8px,.9vw,11px);font-weight:650;white-space:nowrap}
+.coordinate-board .cell-h{font-size:clamp(10px,1.2vw,13px);font-weight:600;color:inherit}
+.coordinate-board .cell.wall{color:#fff}
+.coordinate-board .cell.start{color:white}
+.coordinate-board .cell-h.muted-h{opacity:.72}
+.coordinate-board .trace-match{outline:3px solid #ba27b7;outline-offset:1px;z-index:1;box-shadow:0 0 0 5px #ba27b725}
+.cell-match-note{font-size:12px;padding:9px 10px;background:#f3ebfc;border-radius:6px;color:#663474}
+.coordinate-token{border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.coordinate-token:hover,.coordinate-token:focus-visible,.coordinate-token.trace-selected{background:#f2ddfa;border-color:#ba27b7;color:#71327a}
+.path-tokens{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.ppt-map>div{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0;text-align:center}
+.ppt-map>div small{font-size:clamp(8px,1.1vw,12px);line-height:1.1}
+@media(max-width:650px){.coordinate-board{grid-template-columns:19px repeat(7,minmax(0,1fr));gap:2px;padding:4px}.grid-axis{font-size:9px}.coordinate-board .cell{min-height:52px}.coordinate-board .cell-id{font-size:12px}.coordinate-board .cell-role{font-size:7px}.coordinate-board .cell-h{font-size:9px}}

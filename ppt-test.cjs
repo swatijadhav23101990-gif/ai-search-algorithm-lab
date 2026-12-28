@@ -19,3 +19,14 @@ assert.equal(e.ao(get('food'),30).cost,24);
 assert.equal(e.mea().at(-1).done,true);
 for(const ex of examples){if(ex.kind==='ao')assert.ok(e.ao(ex).steps.length);else if(ex.kind!=='mea')for(const m of ex.modes)assert.ok(e.solve(ex,m).steps.length,ex.id);}
 console.log('All PPT classroom numeric and state-transition tests passed.');
+// Warehouse state IDs must agree with the 7×5 visualization.
+const lab=load('engine'),ui={Lab:lab,Course:{},localStorage:{getItem:()=>null}};
+vm.createContext(ui);
+vm.runInContext(fs.readFileSync(__dirname+'/lab/app.js','utf8').replace(/draw\(\);\s*$/,''),ui);
+const warehouse=lab.grid(7,5,['1,0','1,1','1,2','3,3','3,4','4,0','4,1','5,3']);
+const dfs=lab.solve(warehouse,'DFS');
+const html=ui.gridHTML(warehouse,dfs.steps.at(-1),dfs.path,false);
+assert.equal((html.match(/data-cell="/g)||[]).length,35);
+for(let y=0;y<5;y++)for(let x=0;x<7;x++){const n=x+','+y;assert.ok(html.includes('data-cell="'+n+'"'));assert.ok(html.includes('class="cell-id">'+n+'</span>'));}
+assert.ok(html.includes('S · Start'));assert.ok(html.includes('G · Goal'));assert.ok(html.includes('h=3'));
+console.log('Warehouse coordinates match the search trace.');
