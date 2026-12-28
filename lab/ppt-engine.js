@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const round=n=>Number(n.toFixed(3));
 const modeNames={BFS:'Breadth-first (BFS)',DFS:'Depth-first (DFS)',UCS:'Uniform-cost (UCS)',DLS:'Depth-limited (DLS)',IDS:'Iterative deepening (IDS)',GREEDY:'Greedy best-first',ASTAR:'A* search'};
 function puzzleMoves(s){const z=s.indexOf('0'),out=[];for(const [dr,dc,label] of [[-1,0,'up'],[0,-1,'left'],[0,1,'right'],[1,0,'down']]){const r=Math.floor(z/3)+dr,c=z%3+dc;if(r<0||r>2||c<0||c>2)continue;const j=r*3+c,a=s.split(''),tile=a[j];[a[z],a[j]]=[a[j],a[z]];out.push([a.join(''),1,'Blank '+label+' (tile '+tile+')']);}return out;}
 function puzzleH(s,g,type){return [...s].reduce((sum,v,i)=>{if(v==='0')return sum;let j=g.indexOf(v);return sum+(type==='manhattan'?Math.abs(Math.floor(i/3)-Math.floor(j/3))+Math.abs(i%3-j%3):Number(i!==j));},0);}
@@ -19,20 +20,20 @@ function solve(ex,mode,opts={}){
  const m=model(ex,opts), traversing=ex.traverse&&['BFS','DFS'].includes(mode)&&!opts.goal;
  if(m.impossible){
   const e={node:m.start,g:0,h:m.h(m.start),f:m.h(m.start),path:[m.start],action:'Start'};
-  const children=m.neighbors(m.start).map(([node,w,action])=>({node,g:w,h:m.h(node),f:w+m.h(node),path:[m.start,node],action,reason:'Legal successor'}));
-  return {steps:[{current:null,frontier:[e],frontCount:1,closed:[],count:0,order:[],message:'Begin with the given board. Explore its legal first moves.'},{current:e,frontier:children,frontCount:children.length,closed:[],count:1,order:[m.start],message:'All four neighbours are legal. These are the first branches of the search tree.',children},{current:e,frontier:[],frontCount:0,closed:[],count:1,order:[m.start],message:'The start and target have different inversion parity. No legal move sequence can connect these printed boards. Stop rather than search indefinitely.',done:true}],found:false,cost:null,path:[],order:[]};
+  const children=m.neighbors(m.start).map(([node,w,action])=>({node,g:w,h:m.h(node),f:w+m.h(node),path:[m.start,node],action,w,reason:'Legal successor'}));
+  return {steps:[{current:null,frontier:[e],frontCount:1,closed:[],count:0,order:[],message:'Begin with the given board. Explore its legal first moves.'},{current:e,frontier:children,frontCount:children.length,closed:[m.start],count:1,order:[m.start],message:'These legal neighbours are the first branches of the search tree.',children},{current:e,frontier:[],frontCount:0,closed:[m.start],count:1,order:[m.start],message:'The start and target have different inversion parity. No legal move sequence can connect these printed boards. Stop rather than search indefinitely.',done:true}],found:false,cost:null,path:[],order:[]};
  }
- if(mode==='IDS'){let steps=[],total=0;for(let d=0;d<=(opts.limit??4);d++){let r=solve(ex,'DLS',{...opts,limit:d,goal:opts.goal||m.target});steps.push(...r.steps.map(s=>({...s,iteration:d,count:s.count+total,message:'Depth limit '+d+' · '+s.message,done:s.done&&r.found})));total+=r.order.length;if(r.found)return {...r,steps,count:total};}steps.at(-1).done=true;return{steps,found:false,cost:null,path:[],order:[]};}
+ if(mode==='IDS'){let steps=[],total=0;for(let d=0;d<=(opts.limit??4);d++){let r=solve(ex,'DLS',{...opts,limit:d,goal:opts.goal||m.target});steps.push(...r.steps.map(s=>({...s,iteration:d,count:s.count+total,message:'Depth limit '+d+' · '+s.message,done:s.done&&r.found})));total+=r.steps.at(-1).count;if(r.found)return {...r,steps,count:total};}steps.at(-1).done=true;return{steps,found:false,cost:null,path:[],order:[]};}
  const weighted=mode==='ASTAR'||mode==='UCS',prio=weighted||mode==='GREEDY',stack=mode==='DFS'||mode==='DLS',depth=mode==='DLS',h=m.h;
  let q=[{node:m.start,g:0,path:[m.start],action:'Start'}],closed=new Set(),best=new Map([[m.start,0]]),order=[],steps=[],count=0,limit=opts.limit??2;
  const score=x=>mode==='ASTAR'?x.g+h(x.node):mode==='UCS'?x.g:mode==='GREEDY'?h(x.node):0;
  const ordered=()=>prio?[...q].sort((a,b)=>score(a)-score(b)):stack?[...q].reverse():[...q];
  const record=x=>({...x,h:h(x.node),f:x.g+h(x.node),score:score(x)});
- function snap(e,message,extra={}){let f=ordered();steps.push({current:e?record(e):null,frontier:f.slice(0,16).map(record),frontCount:f.length,closed:m.small?[...closed]:[],count,order:m.small?[...order]:order.slice(-16),message,...extra});}
+ function snap(e,message,extra={}){let f=ordered();steps.push({current:e?record(e):null,frontier:f.slice(0,16).map(record),frontCount:f.length,closed:m.small?[...closed]:[],count,order:m.small?[...order]:order.slice(-16),orderTruncated:!m.small&&order.length>16,message,...extra});}
  snap(null,'Put the initial state into OPEN. Nothing has been expanded yet.');
  while(q.length&&count<6000){
   if(prio)q.sort((a,b)=>score(a)-score(b));let e=stack?q.pop():q.shift();if(weighted&&e.g!==best.get(e.node)||!depth&&closed.has(e.node))continue;
-  let selected=record(e),why=mode==='ASTAR'?'smallest f = '+e.g+' + '+h(e.node)+' = '+score(e):mode==='UCS'?'smallest g = '+e.g:mode==='GREEDY'?'smallest h = '+h(e.node):stack?'top of stack (most recently added)':'front of queue (earliest added)';
+  let selected=record(e),why=mode==='ASTAR'?'smallest f = '+round(e.g)+' + '+round(h(e.node))+' = '+round(score(e)):mode==='UCS'?'smallest g = '+round(e.g):mode==='GREEDY'?'smallest h = '+round(h(e.node)):stack?'top of stack (most recently added)':'front of queue (earliest added)';
   if(!traversing&&m.goal(e.node)){snap(e,'Goal test succeeds. Stop and return this route.',{why,done:true,goal:true});return {steps,found:true,cost:e.g,path:e.path,order:[...order,e.node]};}
   if(depth&&e.path.length-1>=limit){snap(e,'Depth '+limit+' reached. No goal here; backtrack without generating children.',{why});continue;}
   closed.add(e.node);order.push(e.node);count++;let ns=m.neighbors(e.node),children=[];

@@ -90,3 +90,59 @@
 .ppt-controls{padding:10px 14px}
 .ppt-config,.ppt-actions{margin:2px 0 8px}
 .ppt-ao-right>section:last-child{order:-1}
+
+/* Classroom usability and accessible controls */
+.step-tools,.ppt-stepbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.step-tools input[type=range],.ppt-stepbar input[type=range]{flex:1;min-width:80px;accent-color:#145bbd}
+.speed-label{display:flex;align-items:center;gap:5px;margin:0;font-size:12px;white-space:nowrap}
+.speed-label select{width:auto;padding:5px;font-size:12px}
+.step-tools #position{margin:0;white-space:nowrap}
+.sim-actions #restore{margin-top:5px}
+.selected-state{background:#eaf2ff;border:1px solid #cddcf0;border-radius:7px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+.selection-hint{line-height:1.35;font-size:12px;font-weight:700;color:#274d72;margin:7px 0!important}
+.priority-col{background:#d9eaff!important;color:#124d96!important;border-bottom:2px solid #397ad0}
+.ppt-map .waiting{background:#fff0ba}
+.ppt-map .trace-match{outline:3px solid #ba27b7;outline-offset:-2px;z-index:1}
+.graph g.trace-match rect,.ppt-graph g.trace-match circle{stroke:#ba27b7;stroke-width:5}
+.table-state-id{display:block;font-size:11px;font-weight:650;overflow-wrap:anywhere}
+.ppt-frontier .smallboard{width:60px;min-width:60px;padding:3px;gap:2px;margin:4px 0}
+.ppt-frontier .smallboard span,.ppt-frontier .smallboard div{font-size:10px}
+.ppt-frontier .ppt-tablewrap{max-height:240px}
+.ppt-frontier .expansion-order{overflow-wrap:anywhere;font-size:13px}
+.ppt-live-right .ppt-child{min-width:0}
+.ppt-live-right .ppt-children{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.parity-warning{background:#fff4dc;color:#755018;padding:8px 10px;border-radius:7px;font-size:13px}
+.catalogue-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.catalogue-filter label{margin:0}
+.catalogue-filter input{flex:1;min-width:min(240px,100%);border:1px solid #bfcee0;border-radius:7px;padding:10px;background:#fff;color:#203d60}
+.catalogue-filter p{margin:0}
+.ppt-card[hidden]{display:none}
+.stack-column{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;flex:1;font-size:12px}
+.stack-column .stack{max-width:100%;margin-bottom:5px}
+.quiz-score{position:sticky;top:0;z-index:2;font-weight:700}
+.question label:has(input:checked){background:#ecf3ff;border-radius:5px}
+.question label{padding:5px 6px}
+.sim-visual .cell:focus-visible{outline-offset:0;z-index:2}
+@media(min-width:761px){
+ main header{padding:16px 0}
+ .scenario:has(+.sim-toolbar) .small{margin:0}
+ .sim-toolbar{position:sticky;top:0;z-index:4}
+ .live-workspace .sim-visual{top:150px}
+ .ppt-live-workspace .ppt-visual{top:145px}
+}
+@media(max-width:760px){
+ .sim-visual .coordinate-board .cell{min-height:52px}
+ .sim-visual .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sim-visual .metric strong{font-size:16px}
+ .stackset{gap:6px;padding:8px}
+ .stack-column .block{width:min(62px,100%);padding:12px 5px}
+ .ppt-live-right .ppt-tablewrap{max-height:290px}
+ .ppt-top label{max-width:100%}
+ .ppt-map small{font-size:8px}
+ .sim-toolbar{padding:12px}
+ .sim-trace .tablewrap,.ppt-tablewrap{overscroll-behavior:contain}
+}
+.scenario-intro{font-size:13px;line-height:1.45;margin:4px 0!important;color:#405773}
+.next-state{background:#fff5d8;color:#624713;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.math-key{margin:5px 0!important;font-size:11px;line-height:1.4}
+@media(min-width:761px){.sim-toolbar{position:sticky;top:0}.sim-visual .coordinate-board .cell{min-height:53px}.sim-visual .coordinate-board{gap:4px}.sim-trace .trace{margin:6px 0}}
