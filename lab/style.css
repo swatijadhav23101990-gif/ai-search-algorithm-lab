@@ -155,3 +155,19 @@
 .mr-glossary{font-size:12px;margin:5px 0;color:#435b74}
 .mr-glossary summary{font-weight:650}
 .mr-glossary p{margin:4px 0 7px;line-height:1.55}
+
+/* Beginner guide stays compact until the reader wants more detail. */
+.algorithm-guide{border:1px solid #cddded;border-left:3px solid #376c9e;padding:9px 12px;border-radius:7px;background:#f5f9fd;margin:8px 0 4px;line-height:1.4}
+.algorithm-guide h3{font-size:14px;color:#25476c;margin:0 0 4px}
+.algorithm-guide .algorithm-definition{font-size:13px;color:#283f58;margin:0 0 4px!important}
+.algorithm-analogy{font-family:"Nirmala UI","Noto Sans Devanagari","Mangal",system-ui,sans-serif;font-size:13px;line-height:1.5;color:#32634c;margin:0 0 5px!important}
+.algorithm-guide-details{font-size:12px;margin:4px 0 0;color:#2d557d}
+.algorithm-guide-details summary{cursor:pointer;font-weight:700}
+.algorithm-guide-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:9px}
+.algorithm-guide-body>div{border-top:1px solid #cfdfed;padding-top:6px}
+.algorithm-guide-body h4{margin:5px 0;font-size:13px;color:#26486b}
+.algorithm-guide-body p,.algorithm-guide-body li{font-size:12px;line-height:1.5;color:#3e536a}
+.algorithm-guide-body ol{padding-left:19px;margin:4px 0}
+.algorithm-guide-body li{margin:3px 0}
+.algorithm-guide-body p{margin:3px 0 8px}
+@media(max-width:760px){.algorithm-guide-body{grid-template-columns:1fr;gap:5px}.algorithm-guide{padding:8px 10px}}

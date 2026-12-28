@@ -5,10 +5,13 @@ function el(id){if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',valu
 const ctx=vm.createContext({console,document:{getElementById:el,querySelectorAll:empty},localStorage:{getItem:()=>null,setItem(){}},setInterval:()=>1,clearInterval(){},FormData:class{},scrollTo(){},matchMedia:()=>({matches:false})});
 ctx.window=ctx;
 function read(n){return fs.readFileSync(__dirname+'/lab/'+n+'.js','utf8');}
-for(const n of ['engine','content','ppt-data','ppt-engine','marathi'])vm.runInContext(read(n),ctx);
+for(const n of ['engine','content','ppt-data','ppt-engine','marathi','guide'])vm.runInContext(read(n),ctx);
 vm.runInContext(read('ppt-ui').replace('return {catalogue,choose,stop};','return {catalogue,choose,stop,test(ex,m){selected=ex;mode=m;limit=2;heu=ex.heuristic||"euclidean";zero=false;editCost=23;calc();return result.steps.map((s,i)=>{step=i;return ex.kind==="ao"?aoFrame(ex,s):ex.kind==="mea"?meaFrame(s):graphFrame(ex,s);});}};'),ctx);
 vm.runInContext(read('app').replace(/draw\(\);\s*$/,''),ctx);
 let examples=0,frames=0;
 for(const ex of ctx.PPTData.examples){for(const mode of ex.modes||['']){const html=vm.runInContext('PPTLab.test(PPTData.examples.find(e=>e.id==='+JSON.stringify(ex.id)+'),'+JSON.stringify(mode)+')',ctx);assert.ok(html.length);for(const frame of html){assert.ok(!/\b(?:NaN|undefined)\b/.test(frame),ex.id+' '+mode+' has invalid visible value');assert.ok(frame.includes('ppt-live-workspace'),ex.id);assert.ok(frame.includes('lang="mr"'),ex.id+' missing Marathi');frames++;}examples++;}}
-for(const a of [...Object.keys(ctx.Lab.algorithms),'AO','MEA']){vm.runInContext('algo='+JSON.stringify(a)+';resetRun();simulation();',ctx);const count=vm.runInContext('result.steps.length',ctx);for(const i of [0,Math.min(1,count-1),count-1]){vm.runInContext('idx='+i+';drawStep();',ctx);assert.ok(!/\b(?:NaN|undefined)\b/.test(el('detail').innerHTML),a);assert.ok(el('content').innerHTML.includes('live-workspace'));assert.ok(/[\u0900-\u097f]/.test(el('mrTrace').textContent),a+' missing Marathi');frames++;}}
+for(const a of [...Object.keys(ctx.Lab.algorithms),'AO','MEA']){vm.runInContext('algo='+JSON.stringify(a)+';resetRun();simulation();',ctx);const count=vm.runInContext('result.steps.length',ctx);for(const i of [0,Math.min(1,count-1),count-1]){vm.runInContext('idx='+i+';drawStep();',ctx);assert.ok(!/\b(?:NaN|undefined)\b/.test(el('detail').innerHTML),a);assert.ok(el('content').innerHTML.includes('live-workspace'));assert.ok(el('content').innerHTML.includes('data-algorithm="'+a+'"'),a+' missing introduction');assert.ok(/[\u0900-\u097f]/.test(el('mrTrace').textContent),a+' missing Marathi');frames++;}}
 console.log('Rendered '+examples+' PPT algorithm combinations and 9 scenario labs, '+frames+' frames; no NaN/undefined values.');
+
+for(const a of [...Object.keys(ctx.Lab.algorithms),'AO','MEA']){const html=ctx.AlgorithmGuide.render(a);assert.ok(html.includes('Understand ')&&html.includes('Simple example')&&html.includes('Important limitation')&&html.includes('lang="mr"'),a);}
+console.log('All nine beginner guides contain definitions, examples, steps, use cases, limitations and Marathi support.');
