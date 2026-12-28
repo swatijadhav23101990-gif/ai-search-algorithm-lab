@@ -146,3 +146,12 @@
 .next-state{background:#fff5d8;color:#624713;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 .math-key{margin:5px 0!important;font-size:11px;line-height:1.4}
 @media(min-width:761px){.sim-toolbar{position:sticky;top:0}.sim-visual .coordinate-board .cell{min-height:53px}.sim-visual .coordinate-board{gap:4px}.sim-trace .trace{margin:6px 0}}
+
+/* Concise bilingual support; English terms stay unchanged. */
+.mr-help,.mr-context,.mr-inline,.mr-glossary{font-family:"Nirmala UI","Noto Sans Devanagari","Mangal",system-ui,sans-serif}
+.mr-help{background:#eff7f3;border-left:3px solid #3f9672;border-radius:6px;padding:7px 9px;font-size:13px;line-height:1.55;color:#254e3d;margin:6px 0!important}
+.mr-context{font-size:13px;line-height:1.4;color:#51637a;margin:3px 0!important}
+.mr-inline{display:block;font-size:12px;font-weight:500;line-height:1.5;color:#496075;margin-top:3px}
+.mr-glossary{font-size:12px;margin:5px 0;color:#435b74}
+.mr-glossary summary{font-weight:650}
+.mr-glossary p{margin:4px 0 7px;line-height:1.55}
