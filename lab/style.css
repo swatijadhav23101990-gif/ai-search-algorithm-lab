@@ -41,3 +41,52 @@
 .ppt-map>div{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0;text-align:center}
 .ppt-map>div small{font-size:clamp(8px,1.1vw,12px);line-height:1.1}
 @media(max-width:650px){.coordinate-board{grid-template-columns:19px repeat(7,minmax(0,1fr));gap:2px;padding:4px}.grid-axis{font-size:9px}.coordinate-board .cell{min-height:52px}.coordinate-board .cell-id{font-size:12px}.coordinate-board .cell-role{font-size:7px}.coordinate-board .cell-h{font-size:9px}}
+
+/* Keep the state visualization and its live calculation table side by side. */
+.sim-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px 18px;align-items:center;margin:10px 0;padding:12px 16px}
+.sim-settings>label:first-child{margin-top:0}
+.sim-actions .controls{margin:0 0 6px;gap:6px}
+.sim-actions .controls button,.sim-actions #restore{padding:8px 10px;font-size:12px}
+.sim-actions #position{margin:0 0 5px}
+.sim-rule{grid-column:1/-1;margin:0;font-size:12px;color:#2f587b}
+.sim-rule p{margin-bottom:0}
+.scenario:has(+.sim-toolbar){padding:12px 16px}
+.scenario:has(+.sim-toolbar) h2{font-size:21px;margin:2px 0 3px}
+.scenario:has(+.sim-toolbar) details{margin:6px 0 0;font-size:13px}
+.live-workspace{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:start;margin:12px 0}
+.live-workspace>.panel{min-width:0;padding:14px}
+.sim-trace .trace{margin:8px 0;padding:9px;font-size:13px}
+.sim-trace .tokens{gap:4px}.sim-trace .token{padding:3px 6px;font-size:12px}
+.sim-trace .tablewrap{max-height:245px;overflow:auto;border:1px solid #e2e8f2;border-radius:6px}
+.sim-trace table td,.sim-trace table th{padding:6px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sim-trace table thead th,.ppt-tablewrap thead th{position:sticky;top:0;z-index:1}
+.sim-trace tbody tr:first-child{background:#fff7d9}
+.sim-trace .path-tokens{margin-top:4px}
+.sim-visual .coordinate-board .cell{min-height:57px;gap:2px}
+.sim-visual .coordinate-board .cell-id{font-size:clamp(12px,1.35vw,20px)}
+.sim-visual .metrics{margin:10px 0 0;gap:6px}
+.sim-visual .metric{padding:8px}.sim-visual .metric strong{font-size:19px}
+.sim-visual .legend{gap:9px;margin:8px 0}
+.sim-visual .cell-match-note{margin:6px 0;padding:6px}
+.ppt-live-workspace{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:12px}
+.ppt-live-right{display:grid;gap:12px;min-width:0}
+.ppt-live-right .panel{min-width:0;padding:14px}
+.ppt-live-right .ppt-frontier table{min-width:0;font-size:12px}
+.ppt-live-right .ppt-frontier td,.ppt-live-right .ppt-frontier th{padding:6px 5px}
+.ppt-live-right .ppt-tablewrap{max-height:260px;overflow:auto}
+@media(min-width:761px){
+ .live-workspace .sim-visual{position:sticky;top:8px}
+ .sim-trace{max-height:min(660px,80vh);overflow:auto;overscroll-behavior:contain}
+ .ppt-live-workspace .ppt-visual{position:sticky;top:160px}
+ .ppt-live-right{max-height:72vh;overflow:auto;overscroll-behavior:contain}
+ .ppt-live-workspace .ppt-visual .ppt-graph{max-height:50vh}
+}
+@media(min-width:921px) and (max-width:1250px){.shell{grid-template-columns:185px minmax(0,1fr)}main{padding:0 14px}aside{padding:20px 12px}}
+@media(max-width:760px){.live-workspace,.ppt-live-workspace,.sim-toolbar{grid-template-columns:1fr}.sim-rule{grid-column:auto}.sim-trace .tablewrap{max-height:300px}}
+.ppt-intro-details{margin:4px 0 0;font-size:13px}
+.ppt-intro-details .ppt-instructions{margin-top:8px}
+.ppt-intro:has(.ppt-intro-details){padding:12px 16px}
+.ppt-intro:has(.ppt-intro-details) h2{font-size:23px;margin:4px 0}
+.ppt-controls{padding:10px 14px}
+.ppt-config,.ppt-actions{margin:2px 0 8px}
+.ppt-ao-right>section:last-child{order:-1}
