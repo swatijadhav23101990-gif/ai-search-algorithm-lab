@@ -15,3 +15,18 @@ console.log('Rendered '+examples+' PPT algorithm combinations and 9 scenario lab
 
 for(const a of [...Object.keys(ctx.Lab.algorithms),'AO','MEA']){const html=ctx.AlgorithmGuide.render(a);assert.ok(html.includes('Understand ')&&html.includes('Simple example')&&html.includes('Important limitation')&&html.includes('Real-life analogy:')&&!/[\u0900-\u097f]/.test(html),a);}
 console.log('All nine beginner guides contain definitions, examples, steps, use cases, limitations and English analogies.');
+
+// Regression for the precise warehouse screenshot and other priority modes.
+vm.runInContext('algo="GREEDY";resetRun();simulation();idx=1;drawStep();',ctx);
+assert.match(el('detail').innerHTML,/Tie: 1,4 and 0,3 have the same h = 9/);
+assert.match(el('detail').innerHTML,/Select 1,4 because its entry was added to OPEN first/);
+vm.runInContext('idx=2;drawStep();',ctx);
+assert.match(el('detail').innerHTML,/Why this state was selected/);
+assert.match(el('detail').innerHTML,/Tie: 2,4 and 1,3 have the same h = 8/);
+const reason=ctx.AlgorithmGuide.priorityReason;
+assert.match(reason('UCS',[{node:'A',g:3},{node:'B',g:3}]),/same g = 3/);
+assert.match(reason('ASTAR',[{node:'A',f:5},{node:'B',f:5}]),/same f = 5/);
+assert.match(reason('GREEDY',[{node:'A',h:2},{node:'B',h:3}]),/smaller than B/);
+assert.match(reason('GREEDY',[{node:'A',h:2.001},{node:'B',h:2.002}]),/unrounded h/);
+assert.equal(reason('BFS',[{node:'A'},{node:'B'}]),'');
+console.log('Priority tie explanations match the actual warehouse search and priority rules.');

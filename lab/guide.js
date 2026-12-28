@@ -80,5 +80,22 @@ function render(key){
  const g=guides[key];if(!g)return '';
  return '<div class="algorithm-guide" data-algorithm="'+escape(key)+'"><h3>Understand '+escape(g.name)+'</h3><p class="algorithm-definition">'+escape(g.definition)+'</p><p class="algorithm-analogy"><b>Real-life analogy:</b> '+escape(g.analogy)+'</p><details class="algorithm-guide-details"><summary>How it works · example, steps and limitations</summary><div class="algorithm-guide-body"><div><h4>How it works</h4><ol>'+g.steps.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ol></div><div><h4>Simple example</h4><p>'+escape(g.example)+'</p><h4>What to observe in the simulation</h4><p>'+escape(g.watch)+'</p></div><div><h4>Where to use it</h4><p>'+escape(g.use)+'</p><h4>Important limitation</h4><p>'+escape(g.limit)+'</p></div></div></details></div>';
 }
-root.AlgorithmGuide={guides,render};
+// Explain the existing stable priority queue, without changing the search order.
+function priorityReason(mode,frontier,format=n=>n){
+ const label={GREEDY:'h',UCS:'g',ASTAR:'f'}[mode];
+ if(!label||!frontier?.length)return '';
+ const score=x=>mode==='GREEDY'?x.h:mode==='UCS'?(x.g??x.cost):x.f;
+ const first=frontier[0],value=score(first),name=x=>String(format(x.node));
+ const display=v=>String(Number(v.toFixed(2)));
+ const tied=frontier.filter(x=>score(x)===value);
+ if(tied.length>1){
+  const names=tied.slice(0,3).map(name).join(' and ')+(tied.length>3?' and others':'');
+  return 'Tie: '+names+' have the same '+label+' = '+display(value)+'. Select '+name(first)+' because its entry was added to OPEN first among the tied candidates (insertion order).';
+ }
+ if(frontier.length===1)return 'Only one state is waiting in OPEN: '+label+' = '+display(value)+'.';
+ const second=frontier[1],other=score(second);
+ if(display(value)===display(other))return 'Select '+name(first)+' because its unrounded '+label+' ('+value+') is smaller than '+name(second)+' ('+other+'). The table rounds these values.';
+ return 'Select '+name(first)+' because '+label+' = '+display(value)+' is smaller than '+name(second)+' ('+label+' = '+display(other)+').';
+}
+root.AlgorithmGuide={guides,render,priorityReason};
 })(typeof window!=='undefined'?window:globalThis);
