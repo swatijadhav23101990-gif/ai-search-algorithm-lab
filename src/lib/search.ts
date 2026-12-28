@@ -30,7 +30,7 @@ export function runSearch(graph: Graph, algorithm: Algorithm, start: string, goa
   const finish = (entry: Entry | null, note: string): SearchResult => ({ algorithm, steps, found: !!entry, path: entry?.path ?? [], cost: entry?.cost ?? null, expanded, note });
 
   if (algorithm === 'IDS') {
-    for (let limit = 0; limit <= Math.max(depthLimit, graph.nodes.length); limit++) {
+    for (let limit = 0; limit <= depthLimit; limit++) {
       const part = runSearch(graph, 'DLS', start, goal, limit);
       const offset = steps.length;
       steps.push(...part.steps.map((s, i) => ({ ...s, index: offset + i, explanation: `IDS depth limit ${limit}: ${s.explanation}` })));
@@ -50,7 +50,7 @@ export function runSearch(graph: Graph, algorithm: Algorithm, start: string, goa
     if (algorithm === 'UCS') index = frontier.reduce((best, x, i) => x.cost < frontier[best].cost ? i : best, 0);
     if (algorithm === 'GREEDY') index = frontier.reduce((best, x, i) => h(x.node) < h(frontier[best].node) ? i : best, 0);
     if (algorithm === 'ASTAR') index = frontier.reduce((best, x, i) => (x.cost + h(x.node)) < (frontier[best].cost + h(frontier[best].node)) ? i : best, 0);
-    if (algorithm === 'DFS') index = frontier.length - 1;
+    if (algorithm === 'DFS' || algorithm === 'DLS') index = frontier.length - 1;
     const current = frontier.splice(index, 1)[0];
     if (algorithm !== 'DLS' && explored.has(current.node)) continue;
     if (algorithm === 'DLS' && current.depth > depthLimit) continue;
@@ -58,14 +58,21 @@ export function runSearch(graph: Graph, algorithm: Algorithm, start: string, goa
       steps.push(makeStep(++iteration, current.node, frontier, [...explored, current.node], current, graph, `Goal ${goal} selected. Search terminates.`));
       return finish(current, 'Solution found.');
     }
+    if (algorithm === 'DLS' && current.depth === depthLimit) {
+      steps.push(makeStep(++iteration, current.node, frontier, [...explored], current, graph, `Depth limit ${depthLimit} reached at ${current.node}.`));
+      continue;
+    }
     explored.add(current.node); expanded++;
     const next = neighbors(graph, current.node);
     for (const n of next) {
       const newCost = current.cost + n.cost;
       if (algorithm === 'DLS' && current.depth + 1 > depthLimit) continue;
-      if (algorithm === 'BFS' || algorithm === 'DFS' || algorithm === 'DLS') {
+      if (algorithm === 'DLS') {
+        if (!current.path.includes(n.node)) frontier.push({node:n.node,path:[...current.path,n.node],cost:newCost,depth:current.depth+1});
+      } else if (algorithm === 'BFS' || algorithm === 'DFS') {
         if (!explored.has(n.node) && !frontier.some(x => x.node === n.node)) frontier.push({ node: n.node, path: [...current.path, n.node], cost: newCost, depth: current.depth + 1 });
-      } else if (!explored.has(n.node) && newCost < (bestCost.get(n.node) ?? Infinity)) {
+      } else if ((algorithm === 'ASTAR' || !explored.has(n.node)) && newCost < (bestCost.get(n.node) ?? Infinity)) {
+        if (algorithm === 'ASTAR') explored.delete(n.node);
         bestCost.set(n.node, newCost);
         const old = frontier.findIndex(x => x.node === n.node);
         const entry = { node: n.node, path: [...current.path, n.node], cost: newCost, depth: current.depth + 1 };
