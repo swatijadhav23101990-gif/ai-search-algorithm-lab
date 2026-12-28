@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check lab/engine.js && node --check lab/content.js && node --check lab/app.js
-      - run: node test.cjs
+      - run: for f in lab/*.js; do node --check "$f" || exit 1; done
+      - run: node test.cjs && node ppt-test.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: lab

@@ -21,3 +21,12 @@ window.Quiz=[
  ['An AND alternative requires…',['One selected child','All required children','No children'],1,'All children of the chosen AND alternative must be solved.'],
  ['MEA creates subgoals primarily to…',['Satisfy operator preconditions','Increase all path costs','Avoid identifying differences'],0,'Missing preconditions become subgoals.']
 ];
+
+window.Quiz.push(
+ ['In the PPT A–F tree, which is the BFS traversal?',['A B D E C F','A B C D E F','A C F B E D'],1,'BFS visits all siblings before the next depth.'],
+ ['In the Romania example, what is the Greedy route cost?',['418 km','450 km','253 km'],1,'140 + 99 + 211 = 450; UCS finds 418.'],
+ ['In the A→L counterexample, why can A* return cost 8 rather than 7?',['Heuristic overestimation','All costs equal','There is no goal'],0,'h(H)=6 but H→L costs 1; h is not admissible.'],
+ ['At the initial 8-puzzle board 283/164/7□5, how many numbered tiles are misplaced?',['3','4','5'],1,'Tiles 2, 8, 1 and 6 are misplaced; ignore the blank.'],
+ ['In the farmer problem, what should cross first?',['Wolf','Cabbage','Goat'],2,'The goat cannot safely be left with either other item without the farmer.'],
+ ['In the food delivery AND–OR model, which option costs 23 minutes?',['Single restaurant','Nearest cloud kitchen','Second nearest kitchen'],1,'15 + 8 = 23, compared with 24 and 35.']
+);
