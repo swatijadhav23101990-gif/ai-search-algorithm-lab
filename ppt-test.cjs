@@ -1,9 +1,11 @@
 'use strict';
-const assert=require('node:assert/strict'),{examples}=require('./lab/ppt-data'),e=require('./lab/ppt-engine');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+function load(name){const context={module:{exports:{}}};vm.runInNewContext(fs.readFileSync(__dirname+'/lab/'+name+'.js','utf8'),context);return context.module.exports;}
+const {examples}=load('ppt-data'),e=load('ppt-engine');
 const get=id=>examples.find(x=>x.id===id),solve=(id,m,o)=>e.solve(get(id),m,o);
 assert.equal(examples.length,21);
-assert.deepEqual(solve('tree','BFS').order,['A','B','C','D','E','F']);
-assert.deepEqual(solve('tree','DFS').order,['A','B','D','E','C','F']);
+assert.deepEqual(Array.from(solve('tree','BFS').order),['A','B','C','D','E','F']);
+assert.deepEqual(Array.from(solve('tree','DFS').order),['A','B','D','E','C','F']);
 assert.equal(solve('tree','DLS',{limit:1}).found,false);
 assert.equal(solve('tree','IDS',{limit:2}).cost,2);
 for(const [id,mode,c] of [['ucs','UCS',3],['romania','GREEDY',450],['romania','ASTAR',418],['romania','UCS',418],['astar1','ASTAR',7],['astar2','ASTAR',10],['counter','ASTAR',8],['counter','UCS',7],['puzzle','ASTAR',5],['puzzle3','ASTAR',5],['river','BFS',7],['queen','ASTAR',4],['grid','ASTAR',9]])assert.equal(solve(id,mode).cost,c,id+mode);
