@@ -97,5 +97,71 @@ function priorityReason(mode,frontier,format=n=>n){
  if(display(value)===display(other))return 'Select '+name(first)+' because its unrounded '+label+' ('+value+') is smaller than '+name(second)+' ('+other+'). The table rounds these values.';
  return 'Select '+name(first)+' because '+label+' = '+display(value)+' is smaller than '+name(second)+' ('+label+' = '+display(other)+').';
 }
-root.AlgorithmGuide={guides,render,priorityReason};
+// Explain selection, generated moves and stopping conditions from actual trace entries.
+function selectionReason(mode,frontier,format=n=>n,depthLimit){
+ if(!frontier?.length)return '';
+ const priority=priorityReason(mode,frontier,format);if(priority){const x=frontier[0],g=x.g??x.cost;return priority+(mode==='ASTAR'?' A* uses f = g + h (g = '+Number(g.toFixed(2))+', h = '+Number(x.h.toFixed(2))+', f = '+Number(x.f.toFixed(2))+', rounded if needed).':mode==='GREEDY'?' Greedy uses h only, not the cost already travelled.':' UCS uses g only, not the remaining estimate.');}
+ const first=frontier[0],name=String(format(first.node)),depth=first.path.length-1;
+ if(mode==='BFS')return 'Select '+name+' at depth '+depth+' because it is first in the FIFO queue (earliest added). '+(frontier.length>1?'Other waiting states stay in the queue.':'It is the only waiting state.');
+ if(['DFS','DLS','IDS'].includes(mode)){
+  return 'Select '+name+' at depth '+depth+' because it is on top of the LIFO stack (last pushed). '+(mode==='DFS'?'Continue this branch before returning to other waiting branches.':'This pass is restricted to depth '+depthLimit+'; the goal is checked before expanding children.');
+ }
+ return '';
+}
+function movePanel(rows){return '<div class="move-justification"><h4>Understand this move</h4>'+rows.filter(r=>r[1]).map(([label,body])=>'<p><b>'+escape(label)+':</b> '+escape(body)+'</p>').join('')+'</div>';}
+function graphMove(mode,s,prev,next,format=n=>n,depthLimit,options={}){
+ const key=v=>typeof v==='object'&&v!==null?v.node:v;
+ const current=key(s.current),present=current!==null&&current!==undefined;
+ const name=x=>String(format(x)),limit=s.iteration??depthLimit;
+ const passChanged=mode==='IDS'&&prev&&prev.iteration!==s.iteration;
+ const prior=prev?.frontier||[];
+ let why=present&&prior.length&&prior[0].node===current&&!passChanged?selectionReason(mode,prior,format,limit):'';
+ if(!why&&present)why='Inspect '+name(current)+' as the selected search state.';
+ if(!present&&s.frontier.length)why=passChanged?'Start a fresh depth-limited pass with limit '+limit+'. Reset OPEN to the start; the earlier pass did not find the goal.':'Put the start state in OPEN. No search move has been made yet.';
+ if(!present&&!s.frontier.length)why=options.capped?'The teaching expansion cap was reached; no outcome is claimed.':options.complete?'All reachable waiting states have been processed.':'The waiting list is empty; this pass has no more states to expand.';
+ const path=s.path||s.current?.path||[];
+ let interpretation='';
+ if(present&&path.length>1&&prev&&key(prev.current)!=null&&key(prev.current)!==path[path.length-2])interpretation='This selects a saved search branch, not a physical movement from the previously selected node. Its parent is '+name(path[path.length-2])+'.';
+ let outcome='';
+ if(options.parity){outcome=present?'These are legal first moves only. The initial and target boards have different inversion parity, so no legal move sequence reaches the target.':'Inspect the initial board before showing its legal first moves.';}
+ else if(s.event==='goal'||options.goal)outcome='The selected state equals the goal. Return its path; do not generate successors.';
+ else if(s.event==='cutoff'||(present&&['DLS','IDS'].includes(mode)&&path.length-1>=limit&&!s.children))outcome='The selected state is at depth '+(path.length-1)+', the limit '+limit+'. The goal test failed; do not generate deeper states. Backtrack to a saved branch if one remains.';
+ else if(s.children){const added=s.children.filter(c=>c.reason==='Added to OPEN'),skipped=s.children.filter(c=>c.reason!=='Added to OPEN'); const summarize=items=>items.slice(0,4).map(c=>name(c.node)).join(', ')+(items.length>4?' and '+(items.length-4)+' more':'');
+  outcome=added.length?'Add '+summarize(added)+' to OPEN.':'No new state can be added to OPEN.';
+  if(skipped.length)outcome+=' Skip '+skipped.slice(0,4).map(c=>name(c.node)+' ('+c.reason.replace(/^Skip: /,'')+')').join('; ')+(skipped.length>4?' and others':'')+'.';
+  if(options.unsafe)outcome+=' Unsafe moves are excluded.';
+ }
+ let following='';
+ if(next&&mode==='IDS'&&next.iteration!==s.iteration)following='This pass is exhausted. Restart from the start at depth limit '+next.iteration+'.';
+ else if(options.parity&&present)following='Stop after inspecting the legal first moves; the parity mismatch prevents a solution.';
+ else if(s.done&&(!next||options.goal))following='Search finished; no further selection.';
+ else if(s.frontier.length)following=selectionReason(mode,s.frontier,format,limit);
+ else if(next)following='No states remain in OPEN. Finish this pass.';
+ else following='No states remain in OPEN.';
+ return {why,outcome,following,interpretation,html:movePanel([['Why this state was selected',why],['What happened',outcome],['Search vs. physical movement',interpretation]])};
+}
+function aoMove(s,prev,root,arcs,alternatives,labels={},done=false){
+ const name=n=>labels[n]?n+' ('+labels[n]+')':n;
+ function route(frame){if(!frame||frame.solved.includes(root))return [];let n=root,r=[n],guard=0;while(frame.expanded.includes(n)&&guard++<100){const a=arcs[n]?.[frame.marks[n]];const child=a?.find(k=>!frame.solved.includes(k));if(!child)break;n=child;r.push(n);}return r;}
+ function compare(n){const a=alternatives[n]||[],i=s.marks[n];if(!a.length||i==null)return '';const line=x=>x.kids.map(name).join(' AND ')+': '+(x.expression?x.expression+' = ':'')+x.total;
+ const best=a[i],ties=a.filter(x=>x.total===best.total).length;
+ return a.map(line).join('; ')+'. Mark '+best.kids.map(name).join(' AND ')+' because '+(a.length===1?'it is the only alternative':ties>1?'it ties for the lowest cost and appears first in the listed alternatives':'its total estimated cost is the lowest')+'.'+(best.kids.length>1?' All AND children must be solved.':'');}
+ const prior=route(prev),current=s.current;
+ let why=current==null?'Initialize estimated costs; terminal tasks are already solved.':current===root?'Expand the root to compare its possible solution alternatives.':'Follow the previously marked cheapest solution: '+prior.map(name).join(' → ')+'. Expand '+name(current)+' because it is the first unsolved part on that marked branch.';
+ let outcome=current!=null?compare(current):'',rootUpdate=current!=null&&current!==root?compare(root):'';
+ const next=route(s);
+ return movePanel([['Why this state was selected',why],['Compare alternatives',outcome],['Re-evaluate root',rootUpdate],['Root cost',prev?prev.values[root]+' → '+s.values[root]:'Initial H = '+s.values[root]],['Next move',done?'Marked solution is solved; stop.':next.length?'Follow '+next.map(name).join(' → ')+' and expand '+name(next.at(-1))+'.':'No further unsolved part on the marked branch.']]);
+}
+function blockMove(s,prev,next,top,base){
+ const relations=state=>{const pairs=state.stacks.flatMap(a=>a.slice(1).map((b,i)=>b+' on '+a[i]));return [top+' on B','B on '+base].filter(r=>!pairs.includes(r));};
+ const why=state=>{const missing=relations(state);if(!missing.length)return 'Both goal relations are satisfied.';if(state.stacks.some(a=>a.includes('B')&&a.at(-1)!=='B')&&missing.includes('B on '+base))return 'B must go on '+base+', but '+top+' is on B. Move '+top+' to an empty stack to clear B first.';if(missing.includes('B on '+base))return 'B is now clear and '+base+' is clear. Move B onto '+base+' to satisfy that goal relation.';return 'B is now on '+base+'. Move '+top+' onto the clear B to restore the remaining goal relation.';};
+ const remaining=relations(s);
+ return movePanel([['Why this move was made',prev?why(prev):'Inspect the initial stacks and compare them with the target.'],['Difference from goal',prev?(2-relations(prev).length)+' → '+(2-remaining.length)+' of 2 goal relations satisfied.':(2-remaining.length)+' of 2 goal relations satisfied.'],['Next move',next?why(s):'Both goal relations are satisfied; stop.']]);
+}
+function robotMove(s,prev,next){
+ const distance=x=>Math.abs(x.at[0]-x.goal[0])+Math.abs(x.at[1]-x.goal[1]);
+ return movePanel([['Why this move was made',s.msg],['Difference from goal',prev?'Manhattan distance '+distance(prev)+' → '+distance(s)+(distance(s)>distance(prev)?'. The temporary increase enables the wall-clearing subgoal.':'.'):'Initial Manhattan distance '+distance(s)+'.'],['Next move',next?next.operator+': '+next.msg:'Goal reached; stop.']]);
+}
+
+root.AlgorithmGuide={guides,render,priorityReason,selectionReason,graphMove,aoMove,blockMove,robotMove};
 })(typeof window!=='undefined'?window:globalThis);

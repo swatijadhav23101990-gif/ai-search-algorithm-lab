@@ -18,22 +18,25 @@ function solve(g,algo,start=g.start,goal=g.goal,limit=10){
  const depth=algo==='DLS',stack=depth||algo==='DFS',weighted=algo==='UCS'||algo==='ASTAR',priority=weighted||algo==='GREEDY',h=n=>g.h[n],score=e=>algo==='UCS'?e.cost:algo==='GREEDY'?h(e.node):algo==='ASTAR'?e.cost+h(e.node):0;
  let q=[{node:start,cost:0,path:[start]}],closed=new Set(),best=new Map([[start,0]]),expanded=0,steps=[];
  const ordered=()=>priority?[...q].sort((a,b)=>score(a)-score(b)):stack?[...q].reverse():[...q];
- function snap(e,message,done=false){steps.push({current:e?.node??null,frontier:ordered().map(x=>({...x,h:h(x.node),f:x.cost+h(x.node),priority:score(x)})),closed:[...closed],path:e?.path||[],cost:e?.cost??null,expanded,message,done});}
- snap(null,'Initialize frontier with '+start+'.');
+ function snap(e,message,done=false,extra={}){steps.push({current:e?.node??null,frontier:ordered().map(x=>({...x,h:h(x.node),f:x.cost+h(x.node),priority:score(x)})),closed:[...closed],path:e?.path||[],cost:e?.cost??null,expanded,message,done,...extra});}
+ snap(null,'Initialize frontier with '+start+'.',false,{event:'init'});
  while(q.length){
   if(priority)q.sort((a,b)=>score(a)-score(b));const e=stack?q.pop():q.shift();if(weighted&&e.cost!==best.get(e.node))continue;if(!depth&&closed.has(e.node))continue;
-  if(e.node===goal){snap(e,'Goal selected: '+goal+'. Return the path.',true);return {steps,expanded,found:true,path:e.path,cost:e.cost};}
-  if(depth&&e.path.length-1>=limit){snap(e,'Depth limit '+limit+' reached at '+e.node+'; do not expand.');continue;}
-  closed.add(e.node);expanded++;let ns=g.edges.filter(x=>x[0]===e.node);if(stack)ns.reverse();let added=[];
+  if(e.node===goal){snap(e,'Goal selected: '+goal+'. Return the path.',true,{event:'goal'});return {steps,expanded,found:true,path:e.path,cost:e.cost};}
+  if(depth&&e.path.length-1>=limit){snap(e,'Depth limit '+limit+' reached at '+e.node+'; do not expand.',false,{event:'cutoff'});continue;}
+  closed.add(e.node);expanded++;let ns=g.edges.filter(x=>x[0]===e.node);if(stack)ns.reverse();let added=[],children=[];
   for(const [,n,w] of ns){const cost=e.cost+w;
-   if(depth){if(e.path.includes(n))continue;}
-   else if(weighted){if(cost>=(best.get(n)??Infinity))continue;best.set(n,cost);closed.delete(n);q=q.filter(x=>x.node!==n);}
-   else if(closed.has(n)||q.some(x=>x.node===n))continue;
-   q.push({node:n,cost,path:[...e.path,n]});added.push(n);
+   let reason='';
+   if(depth&&e.path.includes(n))reason='Skip: already on this path';
+   else if(weighted&&cost>=(best.get(n)??Infinity))reason='Skip: equal or better cost already known';
+   else if(!weighted&&!depth&&(closed.has(n)||q.some(x=>x.node===n)))reason='Skip: already discovered';
+   else {if(weighted){best.set(n,cost);closed.delete(n);q=q.filter(x=>x.node!==n);}reason='Added to OPEN';}
+   children.push({node:n,cost,g:cost,h:h(n),f:cost+h(n),w,reason});
+   if(reason==='Added to OPEN'){q.push({node:n,cost,path:[...e.path,n]});added.push(n);}
   }
-  snap(e,'Expand '+e.node+'. '+(added.length?'Add or improve '+added.join(', ')+'.':'No new successors.')+' Frontier: '+q.length+'.');
+  snap(e,'Expand '+e.node+'. '+(added.length?'Add or improve '+added.join(', ')+'.':'No new successors.')+' Frontier: '+q.length+'.',false,{event:'expand',children});
  }
- snap(null,'Frontier empty. No solution within this search.',true);return {steps,expanded,found:false,path:[],cost:null};
+ snap(null,'Frontier empty. No solution within this search.',true,{event:'exhausted'});return {steps,expanded,found:false,path:[],cost:null};
 }
 function aoSolve(cost=2){
  const arcs={R:[{kids:['A','B'],cost:1},{kids:['C'],cost:1}],A:[{kids:['D'],cost}],B:[{kids:['E'],cost:3}],C:[{kids:['F'],cost:8}],D:[],E:[],F:[]};

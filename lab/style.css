@@ -162,3 +162,8 @@
 .algorithm-guide-body li{margin:3px 0}
 .algorithm-guide-body p{margin:3px 0 8px}
 @media(max-width:760px){.algorithm-guide-body{grid-template-columns:1fr;gap:5px}.algorithm-guide{padding:8px 10px}}
+
+/* A compact live explanation immediately beside the simulation. */
+.move-justification{margin:7px 0;background:#f3f7fc;border-left:3px solid #497fb2;border-radius:6px;padding:8px 10px;color:#263e56;overflow-wrap:anywhere}
+.move-justification h4{font-size:13px;color:#264c71;margin:0 0 4px}
+.move-justification p{font-size:12px;line-height:1.5;margin:4px 0!important}
